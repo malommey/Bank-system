@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Pay to One Account</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    body { font-family: system-ui; max-width: 480px; margin: 40px auto; padding: 20px; }
+    .step { margin-bottom: 20px; padding: 16px; border: 1px solid #ddd; border-radius: 8px; }
+    .step.active { border-color: #2563eb; }
+    input, select, button { width: 100%; padding: 12px; margin: 6px 0; box-sizing: border-box; font-size: 16px; }
+    button { background: #2563eb; color: white; border: none; cursor: pointer; border-radius: 6px; }
+    button:disabled { background: #999; }
+    .success { color: green; font-weight: bold; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <h2>Send Money</h2>
+
+  <div class="step active" id="step1">
+    <h3>Step 1: Confirm account</h3>
+    <input id="accountNumber" placeholder="Enter account number" value="0123456789">
+    <input id="bankCode" placeholder="Bank code" value="035">
+    <button onclick="validateAccount()">Validate</button>
+    <div id="accountName" class="success"></div>
+  </div>
+
+  <div class="step hidden" id="step2">
+    <h3>Step 2: Choose business</h3>
+    <select id="businessId">
+      <option value="">— Select business —</option>
+    </select>
+    <input id="amount" type="number" placeholder="Amount (₦)">
+    <input id="customerName" placeholder="Your name">
+    <input id="customerEmail" placeholder="Your email">
+    <button onclick="createPayment()">Continue</button>
+  </div>
+
+  <div class="step hidden" id="step3">
+    <h3>Step 3: Send transfer</h3>
+    <p>Transfer <b id="payAmount"></b> to:</p>
+    <p><b id="payAccount"></b> (<span id="payBank"></span>)</p>
+    <p>Reference: <code id="payRef"></code></p>
+    <p class="success">Selected business: <b id="payBiz"></b></p>
+    <p>After sending, your payment will appear in the business dashboard automatically.</p>
+  </div>
+
+<script>
+async function validateAccount() {
+  const accountNumber = document.getElementById('accountNumber').value;
+  const bankCode = document.getElementById('bankCode').value;
+  const res = await fetch(`/api/validate-account?accountNumber=${accountNumber}&bankCode=${bankCode}`);
+  const data = await res.json();
+  if (data.success) {
+    document.getElementById('accountName').textContent = '✓ ' + data.accountName;
+    document.getElementById('step2').classList.remove('hidden');
+    loadBusinesses();
+  } else {
+    alert('Validation failed: ' + data.error);
+  }
+}
+
+async function loadBusinesses() {
+  const res = await fetch('/api/businesses');
+  const data = await res.json();
+  const sel = document.getElementById('businessId');
+  data.businesses.forEach(b => {
+    const opt = document.createElement('option');
+    opt.value = b.id;
+    opt.textContent = b.name;
+    sel.appendChild(opt);
+  });
+}
+
+async function createPayment() {
+  const businessId = document.getElementById('businessId').value;
+  const amount = document.getElementById('amount').value;
+  const customerName = document.getElementById('customerName').value;
+  const customerEmail = document.getElementById('customerEmail').value;
+
+  if (!businessId || !amount) return alert('Select business and enter amount');
+
+  const res = await fetch('/api/create-payment', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ businessId, amount: Number(amount), customerName, customerEmail })
+  });
+  const data = await res.json();
+  if (!data.success) return alert('Error: ' + data.error);
+
+  document.getElementById('payAmount').textContent = '₦' + data.amount;
+  document.getElementById('payAccount').textContent = data.accountNumber;
+  document.getElementById('payBank').textContent = data.bankCode;
+  document.getElementById('payRef').textContent = data.paymentReference;
+  document.getElementById('payBiz').textContent = data.businessName;
+  document.getElementById('step3').classList.remove('hidden');
+}
+</script>
+</body>
+</html>
