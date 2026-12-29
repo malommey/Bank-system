@@ -15,7 +15,7 @@ async function getToken() {
     `${process.env.MONNIFY_API_KEY}:${process.env.MONNIFY_SECRET}`
   ).toString('base64');
 
-  const res = await axios.post(`${BASE}/api/v1/auth/login`, null, {
+  const res = await axios.post(`${BASE}/api/v2/auth/login`, null, {
     headers: { Authorization: `Basic ${basic}` }
   });
 
@@ -27,7 +27,7 @@ async function getToken() {
 // Validate account name (your master account)
 async function validateAccount(accountNumber, bankCode) {
   const token = await getToken();
-  const res = await axios.get(`${BASE}/api/v1/disbursements/account/validate`, {
+  const res = await axios.get(`${BASE}/api/v2/disbursements/account/validate`, {
     params: { accountNumber, bankCode },
     headers: { Authorization: `Bearer ${token}` }
   });
