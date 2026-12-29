@@ -16,14 +16,23 @@
 </head>
 <body>
   <h2>Send Money</h2>
-
-  <div class="step active" id="step1">
-    <h3>Step 1: Confirm account</h3>
-    <input id="accountNumber" placeholder="Enter account number" value="0123456789">
-    <input id="bankCode" placeholder="Bank code" value="035">
-    <button onclick="validateAccount()">Validate</button>
-    <div id="accountName" class="success"></div>
-  </div>
+<div class="step active" id="step1">
+  <h3>Step 1: Confirm account</h3>
+  <input id="accountNumber" placeholder="Enter account number" value="0238891792">
+  
+  <select id="bankName">
+    <option value="">— Select Bank —</option>
+    <option value="035">Wema Bank</option>
+    <option value="058">GTBank</option>
+    <option value="057">Zenith Bank</option>
+    <option value="044">Access Bank</option>
+    <option value="011">First Bank</option>
+    <option value="033">UBA</option>
+  </select>
+  
+  <button onclick="validateAccount()">Validate</button>
+  <div id="accountName" class="success"></div>
+</div>
 
   <div class="step hidden" id="step2">
     <h3>Step 2: Choose business</h3>
