@@ -57,9 +57,13 @@
 <script>
 async function validateAccount() {
   const accountNumber = document.getElementById('accountNumber').value;
-  const bankCode = document.getElementById('bankCode').value;
+  const bankCode = document.getElementById('bankName').value; // value is the code
+  
+  if (!bankCode) return alert('Please select a bank');
+
   const res = await fetch(`/api/validate-account?accountNumber=${accountNumber}&bankCode=${bankCode}`);
   const data = await res.json();
+  
   if (data.success) {
     document.getElementById('accountName').textContent = '✓ ' + data.accountName;
     document.getElementById('step2').classList.remove('hidden');
@@ -68,7 +72,6 @@ async function validateAccount() {
     alert('Validation failed: ' + data.error);
   }
 }
-
 async function loadBusinesses() {
   const res = await fetch('/api/businesses');
   const data = await res.json();
